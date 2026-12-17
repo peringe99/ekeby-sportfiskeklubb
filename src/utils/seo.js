@@ -22,15 +22,23 @@ function getCanonicalUrl(path) {
   return new URL(`${baseUrl}${routePath}`, siteUrl).href
 }
 
-function updateOrganizationSchema() {
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'SportsOrganization',
-    name: siteName,
-    description: defaultDescription,
-    url: new URL(import.meta.env.BASE_URL, siteUrl).href,
+export function getSeoMetadata(route) {
+  return {
+    title: route.meta.title || defaultTitle,
+    description: route.meta.description || defaultDescription,
+    robots: route.meta.robots || 'index, follow',
+    canonicalUrl: getCanonicalUrl(route.path),
+    organizationSchema: {
+      '@context': 'https://schema.org',
+      '@type': 'SportsOrganization',
+      name: siteName,
+      description: defaultDescription,
+      url: new URL(import.meta.env.BASE_URL, siteUrl).href,
+    },
   }
+}
 
+function updateOrganizationSchema(data) {
   let element = document.getElementById('organization-schema')
 
   if (!element) {
@@ -44,13 +52,11 @@ function updateOrganizationSchema() {
 }
 
 export function updateSeo(route) {
-  const title = route.meta.title || defaultTitle
-  const description = route.meta.description || defaultDescription
-  const canonicalUrl = getCanonicalUrl(route.path)
+  const { title, description, robots, canonicalUrl, organizationSchema } = getSeoMetadata(route)
 
   document.title = title
   setMeta('name', 'description', description)
-  setMeta('name', 'robots', route.meta.robots || 'index, follow')
+  setMeta('name', 'robots', robots)
   setMeta('property', 'og:type', 'website')
   setMeta('property', 'og:locale', 'sv_SE')
   setMeta('property', 'og:site_name', siteName)
@@ -69,5 +75,5 @@ export function updateSeo(route) {
   }
   canonical.setAttribute('href', canonicalUrl)
 
-  updateOrganizationSchema()
+  updateOrganizationSchema(organizationSchema)
 }
